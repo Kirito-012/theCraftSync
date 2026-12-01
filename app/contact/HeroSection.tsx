@@ -5,6 +5,7 @@ import './contact.css'
 import {ArrowRight, Mail, MapPin, Check, Plus} from 'lucide-react'
 import gsap from 'gsap'
 import { servicesData } from '../Components/servicesData'
+import { checkBusinessEmail } from '../lib/emailPolicy'
 
 const HeroSection = () => {
 	const [formData, setFormData] = useState({
@@ -42,14 +43,30 @@ const HeroSection = () => {
 		)
 	}
 
+	// Only official company emails: no Gmail/Yahoo/Outlook-style or disposable addresses
+	const getEmailError = (value: string) => {
+		const check = checkBusinessEmail(value)
+		return check.ok ? '' : check.message
+	}
+
+	// Validate the email as soon as the field loses focus
+	const handleEmailBlur = () => {
+		if (!formData.email.trim()) return
+		setErrors((prev) => ({ ...prev, email: getEmailError(formData.email) }))
+	}
+
 	const validateForm = () => {
 		const newErrors: { [key: string]: string } = {}
 		
 		if (!formData.name.trim()) newErrors.name = 'Name is required'
-		else if (formData.name.length < 2) newErrors.name = 'Name must be at least 2 characters'
+		else if (formData.name.trim().length < 2 || !/^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]*$/u.test(formData.name.trim()))
+			newErrors.name = 'Enter your name (letters only, at least 2 characters)'
 		
 		if (!formData.email.trim()) newErrors.email = 'Email is required'
-		else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Invalid email address'
+		else {
+			const emailError = getEmailError(formData.email)
+			if (emailError) newErrors.email = emailError
+		}
 		
 		if (!formData.message.trim()) newErrors.message = 'Project details are required'
 		else if (formData.message.length < 10) newErrors.message = 'Please provide more details (min 10 chars)'
@@ -101,7 +118,14 @@ const HeroSection = () => {
 				const messageEl = document.getElementById('message') as HTMLTextAreaElement
 				if (messageEl) messageEl.style.height = 'auto'
 			} else {
-				setSubmitStatus('error')
+				// Show the server's reason next to the field it belongs to (e.g. a rejected email)
+				const json = await response.json().catch(() => ({}))
+				if (json?.field && json.field !== 'form' && json?.error) {
+					setErrors((prev) => ({ ...prev, [json.field]: json.error }))
+					setSubmitStatus('idle')
+				} else {
+					setSubmitStatus('error')
+				}
 			}
 		} catch (error) {
 			console.error('Error submitting form:', error)
@@ -293,6 +317,7 @@ const HeroSection = () => {
 					<form
 						ref={formRef}
 						onSubmit={handleSubmit}
+						noValidate
 						className='space-y-4 lg:space-y-5'>
 						<div className='grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 lg:gap-y-5'>
 							<div className='group relative'>
@@ -315,17 +340,26 @@ const HeroSection = () => {
 								<label
 									htmlFor='email'
 									className='block text-xs font-bold text-zinc-900 uppercase tracking-widest mb-2'>
-									Email Address
+									Company Email
 								</label>
 								<input
 									type='email'
 									id='email'
 									value={formData.email}
 									onChange={handleChange}
+									onBlur={handleEmailBlur}
+									autoComplete='email'
+									maxLength={254}
+									aria-invalid={!!errors.email}
+									aria-describedby='email-help'
 									className={`w-full bg-transparent border-b-2 py-2 text-lg font-bold text-zinc-900 placeholder:text-zinc-300 focus:outline-none transition-colors duration-300 ${errors.email ? 'border-red-500' : 'border-zinc-200 focus:border-zinc-900'}`}
-									placeholder='alex@example.com'
+									placeholder='alex@yourcompany.com'
 								/>
-								{errors.email && <p className="text-red-500 text-xs mt-1 font-medium">{errors.email}</p>}
+								{errors.email ? (
+								<p id='email-help' role='alert' className="text-red-500 text-xs mt-1 font-medium">{errors.email}</p>
+							) : (
+								<p id='email-help' className='text-zinc-400 text-xs mt-1 font-medium'>Official company email only. No Gmail, Yahoo or Outlook.</p>
+							)}
 							</div>
 						</div>
 
