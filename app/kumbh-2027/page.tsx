@@ -8,9 +8,10 @@ import HeroVideo from './HeroVideo'
 import ApplySection from './ApplySection'
 
 const CLD = 'https://res.cloudinary.com/dhlvq35cc/video/upload'
-const CLD_ID = 'v1795684707/1000116616_1_rug02i'
-// Optimised: H.264 high profile, 1920px wide, good quality (original is 7.5 MB). Poster = first frame.
-const HERO_VIDEO = process.env.NEXT_PUBLIC_KUMBH_HERO_VIDEO || `${CLD}/f_mp4,vc_h264:high,q_auto:good,w_1920/${CLD_ID}.mp4`
+const CLD_ID = 'v1796993341/kumbh-hero-15s-crf25_aazjdh'
+// Already compressed before upload (1080p, 24 fps, H.264, faststart, 8.8 MB), so it is served as-is.
+// Adding q_auto here would re-encode it and cost quality. Poster = first frame.
+const HERO_VIDEO = process.env.NEXT_PUBLIC_KUMBH_HERO_VIDEO || `${CLD}/${CLD_ID}.mp4`
 const HERO_POSTER = `${CLD}/so_0,f_jpg,q_auto:good,w_1920/${CLD_ID}.jpg`
 
 export const metadata: Metadata = {
