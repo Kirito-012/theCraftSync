@@ -1,13 +1,17 @@
 "use client"
 import React, { useCallback, useEffect, useState } from 'react'
 import { toast } from 'react-toastify'
-import { KUMBH_FORMS, STATUSES } from '@/app/lib/kumbhForms'
+import { KUMBH_FORMS, STATUSES, activeFields, ORG_COLLEGE, ORG_NGO } from '@/app/lib/kumbhForms'
+
+// Institution applications are either a college / university or an NGO (older ones have no orgKind = college)
+const typeLabel = (it) =>
+    it.type === 'institution' ? (it.data?.orgKind === ORG_NGO ? 'NGO' : 'Institution') : KUMBH_FORMS[it.type].short
 
 const API = process.env.NEXT_PUBLIC_API_URL || ''
 
 const TYPE_TABS = [
     { key: '', label: 'All' },
-    { key: 'institution', label: 'Institutions' },
+    { key: 'institution', label: 'Institutions & NGOs' },
     { key: 'volunteer', label: 'Volunteers' },
     { key: 'media', label: 'Media partners' },
 ]
@@ -148,7 +152,7 @@ export default function KumbhApplications() {
                     <p className='mt-1 text-3xl font-bold text-slate-800'>{total}</p>
                 </div>
                 {[
-                    ['institution', 'Institutions', counts.institution, 'text-amber-600'],
+                    ['institution', 'Institutions & NGOs', counts.institution, 'text-amber-600'],
                     ['volunteer', 'Volunteers', counts.volunteer, 'text-orange-600'],
                     ['media', 'Media partners', counts.media, 'text-teal-600'],
                 ].map(([key, l, n, c]) => (
@@ -239,7 +243,7 @@ export default function KumbhApplications() {
                                     }}
                                     className='cursor-pointer transition hover:bg-slate-50'>
                                     <td className='px-4 py-3 font-medium text-slate-800'>{it.name}</td>
-                                    <td className='px-4 py-3 text-slate-600'>{KUMBH_FORMS[it.type].short}</td>
+                                    <td className='px-4 py-3 text-slate-600'>{typeLabel(it)}</td>
                                     <td className='hidden px-4 py-3 text-slate-500 md:table-cell'>
                                         <div>{it.email}</div>
                                         <div className='text-xs'>{it.phone}</div>
@@ -271,7 +275,7 @@ export default function KumbhApplications() {
                         <div className='mb-6 flex items-start justify-between gap-4'>
                             <div>
                                 <p className='text-xs font-semibold uppercase tracking-wide text-slate-400'>
-                                    {KUMBH_FORMS[selected.type].label}
+                                    {selected.type === 'institution' && selected.data?.orgKind === ORG_NGO ? 'NGO' : KUMBH_FORMS[selected.type].label}
                                 </p>
                                 <h2 className='mt-1 text-2xl font-bold text-slate-800'>{selected.name}</h2>
                                 <p className='mt-1 text-xs text-slate-400'>
@@ -312,7 +316,7 @@ export default function KumbhApplications() {
                         </div>
 
                         <dl className='divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200'>
-                            {KUMBH_FORMS[selected.type].fields.map((f) => {
+                            {activeFields(selected.type, { orgKind: ORG_COLLEGE, ...selected.data }).map((f) => {
                                 const v = selected.data?.[f.name]
                                 if (v === undefined || v === '') return null
                                 const isLink = f.type === 'url'

@@ -16,6 +16,7 @@ import {
 import {
 	KUMBH_FORMS,
 	KUMBH_TYPES,
+	activeFields,
 	isFreeEmail,
 	normalizeValue,
 	validateKumbh,
@@ -49,20 +50,20 @@ const THEME: Record<
 		accent: '#f7b733',
 		accentText: '#2b160d',
 		icon: Landmark,
-		kicker: 'For colleges & universities',
-		title: 'Nominate your students',
+		kicker: 'For colleges, universities & NGOs',
+		title: 'Nominate your students or volunteers',
 		blurb:
-			'Register your institution and the departments you want to send. A nodal officer from your side becomes our single point of contact.',
+			'Register your college, university or NGO and the people you want to send. A nodal officer or coordinator from your side becomes our single point of contact.',
 		image: '/kumbh/har-ki-pauri.jpg',
 		imageAlt: 'The ghats of Har Ki Pauri in Haridwar crowded with pilgrims',
 		submit: 'Submit nomination',
 		next: [
 			'We review your nomination and call your nodal officer.',
-			'Together we fix the number of students and tracks.',
-			'Your students get orientation before they travel.',
+			'Together we fix the number of participants and tracks.',
+			'Your students or volunteers get orientation before they travel.',
 		],
 		groups: {
-			institutionName: 'Institution',
+			orgKind: 'Organisation',
 			principalName: 'Point of contact',
 			studentCount: 'Nomination',
 		},
@@ -119,7 +120,7 @@ const THEME: Record<
 function initial(type: KumbhType): Values {
 	const v: Values = {}
 	for (const f of KUMBH_FORMS[type].fields) {
-		v[f.name] = f.type === 'multicheck' ? [] : f.type === 'checkbox' ? false : ''
+		v[f.name] = f.type === 'multicheck' ? [] : f.type === 'checkbox' ? false : f.defaultValue ?? ''
 	}
 	return v
 }
@@ -134,10 +135,15 @@ export default function ApplySection() {
 	const [serverError, setServerError] = useState('')
 	const [done, setDone] = useState<{ ref: string } | null>(null)
 	const panelRef = useRef<HTMLDivElement>(null)
+	const [step, setStep] = useState(0)
 
 	const cfg = KUMBH_FORMS[type]
 	const theme = THEME[type]
 	const dark = theme.dark
+	// Fields that apply right now (e.g. the NGO toggle swaps college-only fields and wording)
+	const switchValue = cfg.switchField ? String(values[cfg.switchField] ?? '') : ''
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	const active = useMemo(() => activeFields(type, values), [type, switchValue])
 
 	// Live validation: always computed, but only shown once a field was touched / submit attempted
 	const live = useMemo(() => validateKumbh(type, values), [type, values])
@@ -149,6 +155,7 @@ export default function ApplySection() {
 		setValues(initial(t))
 		setTouched({})
 		setAttempted(false)
+		setStep(0)
 		setServerErrors({})
 		setServerError('')
 	}
@@ -189,14 +196,38 @@ export default function ApplySection() {
 		window.setTimeout(() => target?.focus({ preventScroll: true }), 350)
 	}
 
+	// Multi-step: validate just this step, then move on
+	const scrollTop = () => window.setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30)
+	const goNext = () => {
+		const sec = sections[cur]
+		setTouched((p) => ({ ...p, ...Object.fromEntries(sec.fields.map((f) => [f.name, true])) }))
+		const bad = sec.fields.find((f) => live[f.name])
+		if (bad) {
+			focusField(bad.name)
+			return
+		}
+		setStep(cur + 1)
+		scrollTop()
+	}
+	const back = () => {
+		setStep(Math.max(0, cur - 1))
+		scrollTop()
+	}
+
 	const submit = async (e: React.FormEvent) => {
 		e.preventDefault()
 		if (busy) return
+		if (!isLast) {
+			goNext()
+			return
+		}
 		setServerError('')
 		setAttempted(true)
-		const first = cfg.fields.find((f) => live[f.name])
+		const first = active.find((f) => live[f.name])
 		if (first) {
-			focusField(first.name)
+			const i = sections.findIndex((sec) => sec.fields.some((f) => f.name === first.name))
+			if (i >= 0 && i !== cur) setStep(i)
+			window.setTimeout(() => focusField(first.name), 80)
 			return
 		}
 		setBusy(true)
@@ -205,7 +236,7 @@ export default function ApplySection() {
 			const website = (form.elements.namedItem('website') as HTMLInputElement | null)?.value || ''
 			// Send normalised values (trimmed, tidy phone / lowercase email)
 			const data: Record<string, unknown> = {}
-			for (const f of cfg.fields) data[f.name] = normalizeValue(f, values[f.name])
+			for (const f of active) data[f.name] = normalizeValue(f, values[f.name])
 			const res = await fetch('/api/kumbh', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -215,7 +246,7 @@ export default function ApplySection() {
 			if (!res.ok || !json.success) {
 				if (json.errors) {
 					setServerErrors(json.errors)
-					const f = cfg.fields.find((x) => json.errors[x.name])
+					const f = active.find((x) => json.errors[x.name])
 					if (f) focusField(f.name)
 				}
 				setServerError(json.message || 'Could not submit. Please try again.')
@@ -233,20 +264,22 @@ export default function ApplySection() {
 	// Split fields into sections; a new section starts at every field that has a heading
 	const sections = useMemo(() => {
 		const out: { title: string; fields: KumbhField[] }[] = []
-		for (const f of cfg.fields) {
+		for (const f of active) {
 			const title = theme.groups[f.name]
 			if (title || out.length === 0) out.push({ title: title || '', fields: [] })
 			out[out.length - 1].fields.push(f)
 		}
 		return out
-	}, [cfg, theme])
+	}, [active, theme])
+	const cur = Math.min(step, Math.max(sections.length - 1, 0))
+	const isLast = cur >= sections.length - 1
 
 	const muted = dark ? 'text-[var(--cream)]/60' : 'text-[var(--brown)]/55'
 
 	return (
 		<section
 			id='apply'
-			className='relative scroll-mt-20 overflow-hidden bg-[var(--maroon-deep)] py-14 md:py-32'>
+			className='relative scroll-mt-20 overflow-clip bg-[var(--maroon-deep)] py-14 md:py-32'>
 			{KUMBH_TYPES.map((t) => (
 				<span key={t} id={`apply-${t}`} className='absolute top-0 h-px w-px' aria-hidden />
 			))}
@@ -315,21 +348,27 @@ export default function ApplySection() {
 					ref={panelRef}
 					key={type}
 					style={{ ['--accent' as string]: theme.accent }}
-					className={`grid scroll-mt-24 overflow-hidden rounded-3xl shadow-[0_40px_120px_-30px_rgba(0,0,0,0.7)] lg:grid-cols-[0.82fr_1.4fr] ${
+					className={`grid scroll-mt-24 overflow-clip rounded-3xl shadow-[0_40px_120px_-30px_rgba(0,0,0,0.7)] lg:grid-cols-[0.82fr_1.4fr] ${
 						dark
 							? 'kb-dark bg-[linear-gradient(160deg,#3a0f0b,#2a0b08_60%,#210806)] text-[var(--cream)] ring-1 ring-[var(--marigold)]/40'
 							: 'bg-[var(--cream)] text-[var(--brown)]'
 					}`}>
 					{/* Side */}
-					<aside className='relative hidden min-h-[260px] flex-col justify-end overflow-hidden p-7 text-[var(--cream)] lg:flex lg:min-h-full lg:justify-start lg:p-9'>
-						<Image
-							src={theme.image}
-							alt={theme.imageAlt}
-							fill
-							sizes='(min-width:1024px) 34vw, 100vw'
-							className='object-cover'
-						/>
-						<div className='absolute inset-0 bg-linear-to-t from-[#1b0a05] via-[#1b0a05]/90 to-[#1b0a05]/70 lg:bg-linear-to-b lg:from-[#1b0a05]/90 lg:via-[#1b0a05]/70 lg:to-[#1b0a05]/35' />
+					<aside className='relative hidden min-h-[260px] flex-col justify-end overflow-clip p-7 text-[var(--cream)] lg:flex lg:min-h-full lg:justify-start lg:p-9'>
+						{/* Image stays one screen tall and sticky, so it is never stretched across a very tall form */}
+						<div className='absolute inset-0'>
+							<div className='sticky top-0 h-screen max-h-full min-h-[640px] w-full overflow-hidden'>
+								<Image
+									src={theme.image}
+									alt={theme.imageAlt}
+									fill
+									sizes='(min-width:1024px) 1400px, 100vw'
+									quality={85}
+									className='object-cover'
+								/>
+								<div className='absolute inset-0 bg-linear-to-t from-[#1b0a05] via-[#1b0a05]/90 to-[#1b0a05]/70 lg:bg-linear-to-b lg:from-[#1b0a05]/90 lg:via-[#1b0a05]/70 lg:to-[#1b0a05]/35' />
+							</div>
+						</div>
 						<div className='absolute inset-x-0 top-0 h-1.5' style={{ background: theme.accent }} />
 						<div className='relative lg:sticky lg:top-24 lg:pt-4'>
 							<p
@@ -409,8 +448,33 @@ export default function ApplySection() {
 									</div>
 								)}
 
-								<div className={dark ? 'space-y-5' : 'space-y-7'}>
+								{sections.length > 1 && (
+										<div className='mb-6'>
+											<div className={`mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-[0.18em] ${muted}`}>
+												<span>
+													Step {cur + 1} of {sections.length}
+												</span>
+												<span style={{ color: theme.accent }}>{sections[cur]?.title}</span>
+											</div>
+											<div className='flex gap-1.5' role='list'>
+												{sections.map((sec, i) => (
+													<button
+														type='button'
+														key={i}
+														role='listitem'
+														disabled={i > cur}
+														onClick={() => setStep(i)}
+														aria-label={`Step ${i + 1}: ${sec.title}`}
+														className='h-1.5 flex-1 rounded-full transition-colors disabled:cursor-default'
+														style={{ background: i <= cur ? theme.accent : dark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)' }}
+													/>
+												))}
+											</div>
+										</div>
+									)}
+									<div className={dark ? 'space-y-5' : 'space-y-7'}>
 									{sections.map((sec, si) => {
+										if (si !== cur) return null
 										const grid = (
 											<div className='grid gap-x-5 gap-y-5 md:grid-cols-2'>
 												{sec.fields.map((f) => (
@@ -485,8 +549,19 @@ export default function ApplySection() {
 										Your details are used only to process this application and are shared only with
 										the Kumbh 2027 programme team.
 									</p>
-									<button
-										type='submit'
+									<div className='flex items-center gap-3'>
+										{cur > 0 && (
+											<button
+												type='button'
+												onClick={back}
+												className={`rounded-full border px-6 py-3.5 text-sm font-bold uppercase tracking-wider transition-colors ${
+													dark ? 'border-white/25 text-[var(--cream)] hover:bg-white/10' : 'border-[var(--brown)]/25 text-[var(--brown)] hover:bg-[var(--brown)]/5'
+												}`}>
+												Back
+											</button>
+										)}
+										<button
+											type='submit'
 										disabled={busy}
 										style={{ background: theme.accent, color: theme.accentText }}
 										className='inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-bold uppercase tracking-wider transition-all hover:brightness-95 hover:shadow-lg disabled:opacity-60'>
@@ -496,10 +571,11 @@ export default function ApplySection() {
 											</>
 										) : (
 											<>
-												{theme.submit} <ArrowRight size={16} />
+												{isLast ? theme.submit : 'Continue'} <ArrowRight size={16} />
 											</>
 										)}
 									</button>
+									</div>
 								</div>
 							</form>
 						)}
@@ -585,7 +661,39 @@ function FieldBlock({
 	}
 
 	let control: React.ReactNode
-	if (f.type === 'select') {
+	if (f.type === 'select' && f.ui === 'toggle') {
+			// Segmented toggle (e.g. College / University vs NGO)
+			control = (
+				<div
+					id={id}
+					role='radiogroup'
+					aria-label={f.label}
+					aria-describedby={aria['aria-describedby']}
+					className={`grid gap-1.5 rounded-xl border p-1.5 ${dark ? 'border-white/15 bg-white/[0.04]' : 'border-[var(--brown)]/15 bg-white/60'}`}
+					style={{ gridTemplateColumns: `repeat(${f.options?.length || 2}, minmax(0, 1fr))` }}>
+					{f.options?.map((o) => {
+						const on = text === o
+						return (
+							<button
+								type='button'
+								key={o}
+								role='radio'
+								aria-checked={on}
+								onClick={() => {
+									onChange(o)
+									onBlur()
+								}}
+								style={on ? { background: accent, color: accentText } : undefined}
+								className={`rounded-lg px-3 py-2.5 text-[13.5px] font-semibold transition-colors ${
+									on ? '' : dark ? 'text-[var(--cream)]/75 hover:bg-white/10' : 'text-[var(--brown)]/75 hover:bg-[var(--brown)]/5'
+								}`}>
+								{o}
+							</button>
+						)
+					})}
+				</div>
+			)
+		} else if (f.type === 'select') {
 		control = (
 			<select
 				id={id}
@@ -756,7 +864,7 @@ function FieldBlock({
 
 	const softHint =
 		f.type === 'email' && dark && !error && valid && isFreeEmail(text)
-			? 'This looks like a personal address. An official institution email helps us verify faster.'
+			? 'This looks like a personal address. An official institution or NGO email helps us verify faster.'
 			: ''
 
 	return (
