@@ -277,7 +277,7 @@ export default function ServicesClient() {
 	}, [])
 
 	return (
-		<main className='relative overflow-hidden bg-[#050505] text-white'>
+		<div className='relative overflow-hidden bg-[#050505] text-white'>
 			<div className='pointer-events-none absolute inset-0 overflow-hidden'>
 				<div className='hidden sm:block absolute -top-28 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-white/6 blur-3xl' />
 				<div className='hidden sm:block absolute right-0 top-40 h-80 w-80 rounded-full bg-white/5 blur-3xl' />
@@ -573,6 +573,6 @@ export default function ServicesClient() {
 					</div>
 				</div>
 			</section>
-		</main>
+		</div>
 	)
 }

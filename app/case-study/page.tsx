@@ -3,7 +3,7 @@ import { projectsData } from '../lib/projectsData';
 import CaseStudyClient from './CaseStudyClient';
 
 export const metadata: Metadata = {
-  title: 'Case Studies | TheCraftSync Portfolio',
+  title: 'Case Studies & Portfolio',
   description: 'Deep dive into our selected work. From AI-powered e-commerce to healthcare automation platforms, see how we build digital products that perform.',
 };
 

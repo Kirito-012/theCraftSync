@@ -1,12 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { escapeHtml, escapeMultiline, clientIp, rateLimited, tooMany } from '@/app/lib/security';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: NextRequest) {
   try {
+    if (rateLimited('chat:' + clientIp(req), 5, 10 * 60 * 1000)) return tooMany();
     const body = await req.json();
     const { doubt, email, phone } = body;
+    if (typeof doubt !== 'string' || typeof email !== 'string' || typeof phone !== 'string' ||
+        doubt.length > 1500 || email.length > 160 || phone.length > 25 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+      return NextResponse.json({ error: 'Please check your details and try again' }, { status: 400 });
+    }
+    const safeDoubt = escapeMultiline(doubt.trim());
+    const safeEmail = escapeHtml(email.trim());
+    const safePhone = escapeHtml(phone.trim());
 
     if (!doubt || !email || !phone) {
       return NextResponse.json(
@@ -42,7 +51,7 @@ export async function POST(req: NextRequest) {
                 <div style="margin-bottom: 30px;">
                   <p style="color: #888888; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">INQUIRY DETAILS</p>
                   <div style="background-color: #f9f9fa; border-left: 4px solid #000000; padding: 20px; border-radius: 4px;">
-                    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0;">${doubt}</p>
+                    <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0;">${safeDoubt}</p>
                   </div>
                 </div>
 
@@ -52,12 +61,12 @@ export async function POST(req: NextRequest) {
                     <td style="width: 50%; padding-right: 15px; vertical-align: top;">
                       <p style="color: #888888; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">EMAIL ADDRESS</p>
                       <p style="color: #111111; font-size: 16px; font-weight: 500; margin: 0;">
-                        <a href="mailto:${email}" style="color: #111111; text-decoration: none; border-bottom: 1px solid #ddd;">${email}</a>
+                        <a href="mailto:${safeEmail}" style="color: #111111; text-decoration: none; border-bottom: 1px solid #ddd;">${safeEmail}</a>
                       </p>
                     </td>
                     <td style="width: 50%; padding-left: 15px; vertical-align: top;">
                       <p style="color: #888888; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;">PHONE NUMBER</p>
-                      <p style="color: #111111; font-size: 16px; font-weight: 500; margin: 0;">${phone}</p>
+                      <p style="color: #111111; font-size: 16px; font-weight: 500; margin: 0;">${safePhone}</p>
                     </td>
                   </tr>
                 </table>

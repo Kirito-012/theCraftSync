@@ -88,7 +88,7 @@ export default function ProjectPageClient({ project }: { project: Project }) {
   }, [project]);
 
   return (
-    <main ref={heroRef} className="min-h-screen bg-white">
+    <div ref={heroRef} className="min-h-screen bg-white">
       {/* Hero Section */}
       <section className="relative min-h-[75vh] flex items-center justify-center bg-black text-white overflow-hidden">
         <div className="absolute inset-0 opacity-20">
@@ -404,6 +404,6 @@ export default function ProjectPageClient({ project }: { project: Project }) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

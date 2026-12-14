@@ -10,6 +10,7 @@ const AdminHome = () => {
 
 
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/immutability -- declared below, only runs after mount
         fetchLatestData()
     }, [])
 

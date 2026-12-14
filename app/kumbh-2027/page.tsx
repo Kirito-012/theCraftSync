@@ -24,8 +24,38 @@ export const metadata: Metadata = {
 		description:
 			'Real experience at the Kumbh. Apply as a college, a student volunteer or a media partner.',
 		url: 'https://www.thecraftsync.com/kumbh-2027',
-		images: [{ url: '/kumbh/haridwar-ghats.jpg', width: 1600, height: 1067 }],
+		siteName: 'TheCraftSync',
+		type: 'website',
+		images: [{ url: '/kumbh/haridwar-ghats.jpg', width: 1600, height: 1067, alt: 'Haridwar ghats during the Kumbh Mela' }],
 	},
+	twitter: {
+		card: 'summary_large_image',
+		title: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
+		description: 'Real experience at the Kumbh. Apply as a college, NGO, student volunteer or media partner.',
+		images: ['/kumbh/haridwar-ghats.jpg'],
+	},
+}
+
+const PAGE_SCHEMA = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'WebPage',
+			'@id': 'https://www.thecraftsync.com/kumbh-2027#webpage',
+			url: 'https://www.thecraftsync.com/kumbh-2027',
+			name: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
+			inLanguage: 'en',
+			isPartOf: { '@id': 'https://www.thecraftsync.com/#website' },
+			about: { '@type': 'Place', name: 'Haridwar, Uttarakhand, India' },
+		},
+		{
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.thecraftsync.com' },
+				{ '@type': 'ListItem', position: 2, name: 'Kumbh 2027', item: 'https://www.thecraftsync.com/kumbh-2027' },
+			],
+		},
+	],
 }
 
 const TRACK_CARDS = [
@@ -103,7 +133,8 @@ const STEPS = [
 
 export default function Kumbh2027Page() {
 	return (
-		<main className='kumbh'>
+		<div className='kumbh'>
+			<script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(PAGE_SCHEMA) }} />
 			{/* ───────────── HERO ───────────── */}
 			<section className='relative flex min-h-[100svh] items-end overflow-hidden bg-black'>
 				<div className='absolute inset-0'>
@@ -314,6 +345,6 @@ export default function Kumbh2027Page() {
 
 			{/* ───────────── APPLY ───────────── */}
 			<ApplySection />
-		</main>
+		</div>
 	)
 }

@@ -150,7 +150,8 @@ const AddBlog = () => {
 
             const response = await axios.post(
                 `${process.env.NEXT_PUBLIC_API_URL || ''}/api/blogs`,
-                blogData
+                blogData,
+                { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
             )
 
             if (

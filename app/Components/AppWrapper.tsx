@@ -53,8 +53,13 @@ export default function AppWrapper({ children }: { children: React.ReactNode }) 
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}>
         {!useNativeCursor && <CustomCursor />}
+        <a
+          href='#main-content'
+          className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10000] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-black'>
+          Skip to main content
+        </a>
         {!isAdminRoute && <Navbar />}
-        {children}
+        <main id='main-content'>{children}</main>
         {!isAdminRoute && <ChatBot />}
         {!isAdminRoute && <Footer />}
       </div>

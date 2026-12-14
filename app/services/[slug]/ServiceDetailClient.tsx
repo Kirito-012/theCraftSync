@@ -160,7 +160,7 @@ export default function ServiceDetailClient({ service, relatedServices }: Props)
 
   return (
     <div ref={containerRef} className="bg-white min-h-screen">
-      <main>
+      <div>
         <article aria-label={`${service.name} service`}>
           {/* Hero — unchanged */}
           <section className="sd-hero relative min-h-[90vh] flex items-center bg-black text-white overflow-hidden">
@@ -445,7 +445,7 @@ export default function ServiceDetailClient({ service, relatedServices }: Props)
             </div>
           </section>
         </article>
-      </main>
+      </div>
     </div>
   );
 }

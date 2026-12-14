@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import CoimbatoreClient from './CoimbatoreClient'
 
 export const metadata: Metadata = {
-	title: 'Coimbatore Services | TheCraftSync',
+	title: { absolute: 'Coimbatore Services | TheCraftSync' },
 	description:
 		'Easy-to-understand digital services for businesses in Coimbatore. We build websites, apps, automation, and AI tools that are simple to use and made to grow with you.',
 	openGraph: {

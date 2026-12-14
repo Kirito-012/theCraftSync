@@ -6,7 +6,7 @@ import BlogListContent from './BlogListContent'
 
 // For SEO: Dynamic Metadata
 export const metadata = {
-  title: 'Insights | TheCraftSync',
+  title: 'Insights',
   description: 'Discover practical ideas and proven strategies across marketing, technology, and business growth on TheCraftSync blog.',
 }
 

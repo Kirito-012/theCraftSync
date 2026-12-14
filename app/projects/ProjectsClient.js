@@ -179,7 +179,7 @@ const ProjectsClient = ({ projectsData }) => {
 
       <div className="hidden lg:flex relative min-h-screen w-full overflow-hidden">
         <div className="fixed top-0 left-0 w-full h-full z-0 overflow-hidden bg-black">
-          <video autoPlay loop muted playsInline poster="https://res.cloudinary.com/din6jl7de/video/upload/v1768689496/videobg_xie9iq.jpg" 
+          <video autoPlay loop muted playsInline preload="metadata" aria-hidden="true" poster="https://res.cloudinary.com/din6jl7de/video/upload/v1768689496/videobg_xie9iq.jpg" 
              className="absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out"
              style={{ 
                opacity: isHovering ? 0.3 : 1,
@@ -187,7 +187,7 @@ const ProjectsClient = ({ projectsData }) => {
                transition: 'opacity 0.8s ease-in-out, filter 0.8s ease-in-out'
              }}
           >
-            <source src="https://res.cloudinary.com/din6jl7de/video/upload/f_auto,q_auto,vc_auto/v1768689496/videobg_xie9iq.mp4" type="video/mp4" />
+            <source src="https://res.cloudinary.com/din6jl7de/video/upload/w_1280,c_limit,q_auto:eco,f_auto,vc_auto/v1768689496/videobg_xie9iq.mp4" type="video/mp4" />
           </video>
           {projectsData.map((project) => (
             <div key={project.id} className="absolute top-0 left-0 w-full h-full bg-cover bg-center bg-no-repeat will-change-[opacity,transform]"
@@ -216,7 +216,7 @@ const ProjectsClient = ({ projectsData }) => {
           </div>
         </nav>
 
-        <main className="relative z-5 flex-1 flex flex-col items-center justify-center pl-[400px] pr-20 py-20 min-h-screen">
+        <div className="relative z-5 flex-1 flex flex-col items-center justify-center pl-[400px] pr-20 py-20 min-h-screen">
           <div className="w-full max-w-7xl relative flex items-center justify-center min-h-[70vh]">
             {!isHovering && (
               <div className="text-center text-white opacity-80">
@@ -230,7 +230,7 @@ const ProjectsClient = ({ projectsData }) => {
               </div>
             )}
           </div>
-        </main>
+        </div>
       </div>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({

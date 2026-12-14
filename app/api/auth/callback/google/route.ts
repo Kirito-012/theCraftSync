@@ -39,8 +39,9 @@ export async function GET(req: NextRequest) {
         headers: { 'Content-Type': 'text/html' }
     });
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
   } catch (error: any) {
     console.error('Callback Error:', error);
-    return NextResponse.json({ error: error.message || 'Token exchange failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Token exchange failed' }, { status: 500 });
   }
 }

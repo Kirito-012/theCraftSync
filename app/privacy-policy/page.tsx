@@ -1,4 +1,18 @@
 import React from 'react';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+    title: 'Privacy Policy',
+    description: 'How TheCraftSync collects, uses and protects your personal information, including cookies and analytics, when you use our website and services.',
+    alternates: { canonical: 'https://www.thecraftsync.com/privacy-policy' },
+    openGraph: {
+        title: 'Privacy Policy | TheCraftSync',
+        description: 'How TheCraftSync collects, uses and protects your personal information.',
+        url: 'https://www.thecraftsync.com/privacy-policy',
+        siteName: 'TheCraftSync',
+        type: 'website',
+    },
+};
 
 const PrivacyPolicy = () => {
     return (

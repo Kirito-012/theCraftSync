@@ -3,6 +3,8 @@ import mongoose from 'mongoose';
 import Blog from '@/app/models/Blog';
 import Category from '@/app/models/Category';
 import { NextResponse } from 'next/server';
+import { isAuthenticated, isAdmin } from '@/app/utils/auth';
+import { sanitizeBlogHtml } from '@/app/lib/sanitizeHtml';
 import {
     uploadToCloudinary,
     deleteFromCloudinary,
@@ -47,6 +49,14 @@ export async function PUT(req, { params }) {
     const { id } = await params;
 
     try {
+        const adminUser = await isAuthenticated(req);
+        if (!adminUser || !isAdmin(adminUser)) {
+            return NextResponse.json(
+                { success: false, message: 'Access denied! Admin privileges required.' },
+                { status: 403 }
+            );
+        }
+
         const {
             metaTitle,
             metaDescription,
@@ -92,7 +102,7 @@ export async function PUT(req, { params }) {
         blog.image = imageUrl;
         blog.imagePublicId = imagePublicId;
         blog.title = title !== undefined ? title.trim() : blog.title;
-        blog.content = content !== undefined ? content.trim() : blog.content;
+        blog.content = content !== undefined ? sanitizeBlogHtml(content.trim()) : blog.content;
         blog.author = author !== undefined ? author.trim() : blog.author;
         blog.category = category !== undefined ? category : blog.category;
         blog.date = date !== undefined ? new Date(date) : blog.date;
@@ -106,7 +116,7 @@ export async function PUT(req, { params }) {
     } catch (error) {
         console.error('Error updating blog:', error);
         return NextResponse.json(
-            { success: false, message: error.message || 'Failed to update blog' },
+            { success: false, message: 'Failed to update blog' },
             { status: 500 }
         );
     }
@@ -117,6 +127,14 @@ export async function DELETE(req, { params }) {
     const { id } = await params;
 
     try {
+        const adminUser = await isAuthenticated(req);
+        if (!adminUser || !isAdmin(adminUser)) {
+            return NextResponse.json(
+                { success: false, message: 'Access denied! Admin privileges required.' },
+                { status: 403 }
+            );
+        }
+
         const blog = await Blog.findById(id);
 
         if (!blog) {

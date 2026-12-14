@@ -8,7 +8,7 @@ import AboutUsCTA from './AboutUsCTA'
 import AtAGlance from './AtAGlance'
 
 export const metadata: Metadata = {
-	title: 'About Us | TheCraftSync - Custom Software & AI Development',
+	title: { absolute: 'About Us | TheCraftSync - Custom Software & AI Development' },
 	description: 'Learn about TheCraftSync, a custom software and AI development company. We build digital experiences, scalable enterprise software, and AI-powered systems that matter and drive business growth.',
 	openGraph: {
 		title: 'About TheCraftSync | Custom Software & AI Development',

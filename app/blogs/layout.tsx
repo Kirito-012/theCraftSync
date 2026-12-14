@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-	title: 'Blogs | Engineering & AI Insights - TheCraftSync',
+	title: { absolute: 'Blogs | Engineering & AI Insights - TheCraftSync' },
 	description: 'Read the latest insights from TheCraftSync team on software engineering, AI, digital transformation, and business growth strategies.',
 	openGraph: {
 		title: 'TheCraftSync Blog | Engineering & AI Insights',

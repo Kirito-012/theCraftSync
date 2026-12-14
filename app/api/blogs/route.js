@@ -4,11 +4,21 @@ import Category from '@/app/models/Category';
 
 import { NextResponse } from 'next/server';
 import { uploadToCloudinary } from '@/app/utils/cloudinaryHelper';
+import { isAuthenticated, isAdmin } from '@/app/utils/auth';
+import { sanitizeBlogHtml } from '@/app/lib/sanitizeHtml';
 
 export async function POST(req) {
     await connectDB();
 
     try {
+        const adminUser = await isAuthenticated(req);
+        if (!adminUser || !isAdmin(adminUser)) {
+            return NextResponse.json(
+                { success: false, message: 'Access denied! Admin privileges required.' },
+                { status: 403 }
+            );
+        }
+
         const {
             metaTitle,
             metaDescription,
@@ -50,7 +60,7 @@ export async function POST(req) {
             image: imageUrl,
             imagePublicId: uploadResult.publicId,
             title: title.trim(),
-            content: content.trim(),
+            content: sanitizeBlogHtml(content.trim()),
             author: author.trim(),
             category: category,
             date: new Date(date),
@@ -63,7 +73,7 @@ export async function POST(req) {
     } catch (error) {
         console.error('Error adding blog:', error);
         return NextResponse.json(
-            { success: false, message: error.message || 'Failed to create blog' },
+            { success: false, message: 'Failed to create blog' },
             { status: 500 }
         );
     }

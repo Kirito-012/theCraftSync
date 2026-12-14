@@ -104,6 +104,7 @@ export default function Navbar() {
 
 	return (
 		<nav
+			aria-label='Primary'
 			ref={navRef}
 			className="fixed top-3 left-0 right-0 mx-auto z-9999 w-[95%] md:w-[80%] max-w-4xl"
 			style={{ opacity: 0, transform: 'translateY(-100px)' }} // Initial state to prevent FOUC

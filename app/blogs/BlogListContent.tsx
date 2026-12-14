@@ -8,13 +8,16 @@ import Link from 'next/link'
 import AboutUsCTA from '../about-us/AboutUsCTA'
 
 interface BlogListContentProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
   blogs: any[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
   categoriesData: any[];
 }
 
 export default function BlogListContent({ blogs: initialBlogs, categoriesData }: BlogListContentProps) {
 	const [selectedCategory, setSelectedCategory] = useState({ id: 'ALL', name: 'ALL' })
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
 	const [categories] = useState([{ id: 'ALL', name: 'ALL' }, ...categoriesData.map((c: any) => ({ id: c._id, name: c.name }))])
 	const [blogPosts, setBlogPosts] = useState(initialBlogs)
 	const [searchQuery, setSearchQuery] = useState('')
@@ -40,6 +43,7 @@ export default function BlogListContent({ blogs: initialBlogs, categoriesData }:
 	const gridRef = useRef<HTMLDivElement>(null)
 
 	// Filter blogs based on search and category
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
 	const filteredBlogs = blogPosts.filter((post: any) => {
 		const matchesSearch =
 			(post.title?.toLowerCase().includes(searchQuery.toLowerCase()) || false) ||
@@ -131,7 +135,7 @@ export default function BlogListContent({ blogs: initialBlogs, categoriesData }:
 	}
 
 	return (
-		<main className='min-h-screen bg-black w-full'>
+		<div className='min-h-screen bg-black w-full'>
 			<div className='max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 pt-44 pb-12'>
 				{/* Header Section */}
 				<div className='flex flex-col gap-12 mb-16'>
@@ -249,6 +253,7 @@ export default function BlogListContent({ blogs: initialBlogs, categoriesData }:
 							No blogs found matching your criteria.
 						</div>
 					) : (
+						// eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
 						filteredBlogs.map((post: any) => (
 							<Link
 								key={post._id}
@@ -296,6 +301,6 @@ export default function BlogListContent({ blogs: initialBlogs, categoriesData }:
 				</div>
 			</div>
 			<AboutUsCTA />
-		</main>
+		</div>
 	)
 }

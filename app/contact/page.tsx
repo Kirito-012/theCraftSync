@@ -5,7 +5,7 @@ import WhatHappensNext from './WhatHappensNext'
 import { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Contact Us | TheCraftSync',
+  title: 'Contact Us',
   description: 'Get in touch with TheCraftSync for custom software development, AI solutions, and digital transformation consulting. Let\'s build something great together.',
 }
 
