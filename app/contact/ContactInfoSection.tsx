@@ -166,15 +166,18 @@ const ContactInfoSection = () => {
 							ref={socialsRef}
 							className='flex gap-4'>
 							{[
-								{icon: Linkedin, href: 'https://www.linkedin.com/company/thecraftsync/'},
+								{icon: Linkedin, name: 'LinkedIn', href: 'https://www.linkedin.com/company/thecraftsync/'},
 							
-								{icon: Instagram, href: 'https://www.instagram.com/thecraftsync/'},
+								{icon: Instagram, name: 'Instagram', href: 'https://www.instagram.com/thecraftsync/'},
 							].map((social, idx) => (
 								<a
 									key={idx}
 									href={social.href}
+									aria-label={`TheCraftSync on ${social.name}`}
+									target='_blank'
+									rel='noopener noreferrer'
 									className='w-12 h-12 rounded-full border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-900 hover:border-zinc-700 transition-all duration-300 group'>
-									<social.icon className='w-5 h-5 group-hover:scale-110 transition-transform duration-300' />
+									<social.icon aria-hidden='true' className='w-5 h-5 group-hover:scale-110 transition-transform duration-300' />
 								</a>
 							))}
 						</div>

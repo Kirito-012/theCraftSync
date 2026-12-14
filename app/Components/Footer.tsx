@@ -48,6 +48,7 @@ export default function Footer() {
   ];
 
   const footerLinks = [
+    { name: 'Join Kumbh', href: '/kumbh' },
     { name: 'Contact', href: '/contact' },
     { name: 'FAQs', href: '/#faq' },
     { name: 'Privacy Policy', href: '/privacy-policy' },
@@ -112,9 +113,9 @@ export default function Footer() {
             className="lg:col-span-3"
           >
             <h3 className="text-sm text-gray-500 mb-6 uppercase tracking-widest">Connect</h3>
-            <div className="space-y-4">
+            <ul className="space-y-4">
               {socialLinks.map((social, index) => (
-                <motion.div
+                <motion.li
                   key={social.name}
                   initial={{ opacity: 0, x: -10 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -128,9 +129,9 @@ export default function Footer() {
                     <span className="text-base">{social.name}</span>
                     <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </a>
-                </motion.div>
+                </motion.li>
               ))}
-            </div>
+            </ul>
           </motion.div>
 
           {/* Footer Links */}
@@ -142,9 +143,9 @@ export default function Footer() {
             className="lg:col-span-3"
           >
             <h3 className="text-sm text-gray-500 mb-6 uppercase tracking-widest">Explore</h3>
-            <div className="space-y-4">
+            <ul className="space-y-4">
               {footerLinks.map((link, index) => (
-                <motion.div
+                <motion.li
                   key={link.name}
                   initial={{ opacity: 0, x: -10 }}
                   whileInView={{ opacity: 1, x: 0 }}
@@ -158,9 +159,9 @@ export default function Footer() {
                     <span className="text-base">{link.name}</span>
                     <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </Link>
-                </motion.div>
+                </motion.li>
               ))}
-            </div>
+            </ul>
           </motion.div>
 
           {/* Our Services */}
@@ -172,9 +173,9 @@ export default function Footer() {
             className="lg:col-span-3"
           >
             <h3 className="text-sm text-gray-500 mb-6 uppercase tracking-widest">Our Services</h3>
-            <div className="flex flex-wrap gap-3">
+            <ul className="flex flex-wrap gap-3">
               {services.map((service, index) => (
-                <motion.div
+                <motion.li
                   key={service.name}
                   initial={{ opacity: 0, scale: 0.9 }}
                   whileInView={{ opacity: 1, scale: 1 }}
@@ -187,9 +188,9 @@ export default function Footer() {
                   >
                     {service.name}
                   </Link>
-                </motion.div>
+                </motion.li>
               ))}
-            </div>
+            </ul>
           </motion.div>
 
           {/* Newsletter */}

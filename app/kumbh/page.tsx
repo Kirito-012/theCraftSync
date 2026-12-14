@@ -18,12 +18,12 @@ export const metadata: Metadata = {
 	title: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
 	description:
 		'Join the Kumbh 2027 programme in Haridwar. Internships and volunteer roles for college students, plus partnerships for institutions and media houses. Real field experience alongside officials and administration teams.',
-	alternates: { canonical: 'https://www.thecraftsync.com/kumbh-2027' },
+	alternates: { canonical: 'https://www.thecraftsync.com/kumbh' },
 	openGraph: {
 		title: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
 		description:
 			'Real experience at the Kumbh. Apply as a college, a student volunteer or a media partner.',
-		url: 'https://www.thecraftsync.com/kumbh-2027',
+		url: 'https://www.thecraftsync.com/kumbh',
 		siteName: 'TheCraftSync',
 		type: 'website',
 		images: [{ url: '/kumbh/haridwar-ghats.jpg', width: 1600, height: 1067, alt: 'Haridwar ghats during the Kumbh Mela' }],
@@ -41,8 +41,8 @@ const PAGE_SCHEMA = {
 	'@graph': [
 		{
 			'@type': 'WebPage',
-			'@id': 'https://www.thecraftsync.com/kumbh-2027#webpage',
-			url: 'https://www.thecraftsync.com/kumbh-2027',
+			'@id': 'https://www.thecraftsync.com/kumbh#webpage',
+			url: 'https://www.thecraftsync.com/kumbh',
 			name: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
 			inLanguage: 'en',
 			isPartOf: { '@id': 'https://www.thecraftsync.com/#website' },
@@ -52,7 +52,7 @@ const PAGE_SCHEMA = {
 			'@type': 'BreadcrumbList',
 			itemListElement: [
 				{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.thecraftsync.com' },
-				{ '@type': 'ListItem', position: 2, name: 'Kumbh 2027', item: 'https://www.thecraftsync.com/kumbh-2027' },
+				{ '@type': 'ListItem', position: 2, name: 'Kumbh', item: 'https://www.thecraftsync.com/kumbh' },
 			],
 		},
 	],

@@ -141,7 +141,7 @@ export default function KumbhApplications() {
             <div className='mb-6 flex flex-wrap items-end justify-between gap-4'>
                 <div>
                     <h1 className='text-3xl font-bold text-slate-800'>Kumbh 2027 Applications</h1>
-                    <p className='mt-1 text-slate-500'>Institutions, student volunteers and media partners from /kumbh-2027</p>
+                    <p className='mt-1 text-slate-500'>Institutions, student volunteers and media partners from /kumbh</p>
                 </div>
             </div>
 

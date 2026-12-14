@@ -153,7 +153,7 @@ export default function ProjectPageClient({ project }: { project: Project }) {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 lg:divide-x lg:divide-white/10">
             {/* The Problem / Challenge */}
             <div className="space-y-4">
-              <h3 className="text-xs uppercase tracking-widest text-emerald-500 font-bold">The Challenge</h3>
+              <h2 className="text-xs uppercase tracking-widest text-emerald-500 font-bold">The Challenge</h2>
               <p className="text-gray-300 leading-relaxed text-sm md:text-base">
                 Modernizing {project.title} required overcoming workflow bottlenecks and implementing a scalable, AI-ready architecture for enterprise-grade performance.
               </p>
@@ -161,7 +161,7 @@ export default function ProjectPageClient({ project }: { project: Project }) {
             
             {/* The Solution */}
             <div className="lg:pl-12 space-y-4">
-              <h3 className="text-xs uppercase tracking-widest text-blue-500 font-bold">The Solution</h3>
+              <h2 className="text-xs uppercase tracking-widest text-blue-500 font-bold">The Solution</h2>
               <p className="text-gray-300 leading-relaxed text-sm md:text-base">
                 We deployed a custom {project.tags[0]} infrastructure utilizing {project.expertise[0]} to automate processes and improve data-driven decision making.
               </p>
@@ -169,7 +169,7 @@ export default function ProjectPageClient({ project }: { project: Project }) {
             
             {/* Impact Metrics */}
             <div className="lg:pl-12 space-y-6">
-              <h3 className="text-xs uppercase tracking-widest text-purple-500 font-bold">Key Benchmarks</h3>
+              <h2 className="text-xs uppercase tracking-widest text-purple-500 font-bold">Key Benchmarks</h2>
               <div className="grid grid-cols-2 gap-4">
                 <div className="p-4 bg-white/5 rounded-xl border border-white/10">
                   <div className="text-xl md:text-2xl font-bold text-white">~60%</div>

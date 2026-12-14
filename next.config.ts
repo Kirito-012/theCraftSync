@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
     ],
     qualities: [75, 85],
   },
+  async redirects() {
+    // Old campaign URL keeps working (and keeps its search ranking)
+    return [
+      { source: '/kumbh-2027', destination: '/kumbh', permanent: true },
+      { source: '/kumbh-programme', destination: '/kumbh', permanent: true },
+    ]
+  },
   async headers() {
     const noindex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
     return [
