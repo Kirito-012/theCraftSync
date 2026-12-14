@@ -7,6 +7,7 @@ import {
 	KUMBH_FORMS,
 	KUMBH_TYPES,
 	STATUSES,
+	activeFields,
 	normalizeKumbh,
 	validateKumbh,
 	type KumbhType,
@@ -72,7 +73,7 @@ export async function POST(req: NextRequest) {
 			return NextResponse.json({ success: false, message: 'Please check the highlighted fields', errors }, { status: 400 })
 		}
 		const data: Record<string, unknown> = {}
-		for (const f of cfg.fields) {
+		for (const f of activeFields(type, clean)) {
 			const v = clean[f.name]
 			if (v === undefined || v === '' || (Array.isArray(v) && v.length === 0)) continue
 			data[f.name] = v
@@ -104,7 +105,7 @@ export async function POST(req: NextRequest) {
 
 		// Notify the team. Failure here must not fail the application.
 		try {
-			const rows = cfg.fields
+			const rows = activeFields(type, data)
 				.filter((f) => data[f.name] !== undefined)
 				.map((f) => {
 					const v = data[f.name]
@@ -116,7 +117,7 @@ export async function POST(req: NextRequest) {
 				from: 'TheCraftSync Kumbh <onboarding@resend.dev>',
 				to: ['manikbansal@thecraftsync.com'],
 				replyTo: String(data[cfg.emailField]),
-				subject: `Kumbh 2027 – new ${cfg.short.toLowerCase()} application: ${data[cfg.nameField]}`,
+				subject: `Kumbh 2027 – new ${(data.orgKind === 'NGO' ? 'NGO' : cfg.short).toLowerCase()} application: ${data[cfg.nameField]}`,
 				html: `<div style="font-family:Helvetica,Arial,sans-serif;max-width:620px;margin:0 auto"><h2 style="margin:0 0 4px">New ${esc(cfg.label)} application</h2><p style="color:#777;margin:0 0 16px">Kumbh 2027 programme · view it in the admin panel under Kumbh 2027</p><table style="width:100%;border-collapse:collapse">${rows}</table></div>`,
 			})
 		} catch (mailErr) {

@@ -272,21 +272,6 @@ const HeroSection = () => {
 							</div>
 							<div>
 								<p className='font-medium text-md md:text-lg text-white relative inline-block'>
-									Coimbatore, Tamil Nadu
-									<span className='absolute left-0 bottom-0 w-full h-px bg-zinc-700 group-hover:bg-white transition-colors duration-300'></span>
-								</p>
-								<p className='text-sm text-zinc-400 mt-1'>Rishabh Mutha</p>
-								<a href='tel:+919265052939' className='text-sm text-zinc-300 hover:text-white transition-colors inline-block'>
-									+91 92650 52939
-								</a>
-							</div>
-						</div>
-						<div className='flex items-center gap-5 text-gray-300 group cursor-pointer transition-all hover:translate-x-2 duration-300 opacity-0'>
-							<div className='w-12 h-12 rounded-2xl bg-white/5 flex items-center justify-center group-hover:bg-white/10 transition-all border border-white/5'>
-								<MapPin className='w-5 h-5 text-zinc-400 group-hover:text-white transition-colors' />
-							</div>
-							<div>
-								<p className='font-medium text-md md:text-lg text-white relative inline-block'>
 									Haridwar, Uttarakhand
 									<span className='absolute left-0 bottom-0 w-full h-px bg-zinc-700 group-hover:bg-white transition-colors duration-300'></span>
 								</p>

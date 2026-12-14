@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import Script from 'next/script'
 import './globals.css'
 import SmoothScroll from './Components/SmoothScroll';
@@ -71,9 +71,13 @@ export const metadata: Metadata = {
 		description: 'TheCraftSync is a top-tier digital product agency. We specialize in custom software development and AI solutions to drive business growth.',
 		images: ['/og-image.jpg'],
 	},
-	alternates: {
-		canonical: 'https://www.thecraftsync.com',
-	},
+	category: 'technology',
+}
+
+export const viewport: Viewport = {
+	width: 'device-width',
+	initialScale: 1,
+	themeColor: '#000000',
 }
 
 export default function RootLayout({
@@ -84,6 +88,7 @@ export default function RootLayout({
 	const organizationSchema = {
 		"@context": "https://schema.org",
 		"@type": "Organization",
+		"@id": "https://www.thecraftsync.com/#organization",
 		"name": "TheCraftSync",
 		"url": "https://www.thecraftsync.com",
 		"logo": "https://www.thecraftsync.com/tcslogo.png",
@@ -98,13 +103,10 @@ export default function RootLayout({
 	const websiteSchema = {
 		"@context": "https://schema.org",
 		"@type": "WebSite",
+		"@id": "https://www.thecraftsync.com/#website",
 		"name": "TheCraftSync",
 		"url": "https://www.thecraftsync.com",
-		"potentialAction": {
-			"@type": "SearchAction",
-			"target": "https://www.thecraftsync.com/search?q={search_term_string}",
-			"query-input": "required name=search_term_string"
-		}
+		"inLanguage": "en"
 	};
 
 	return (

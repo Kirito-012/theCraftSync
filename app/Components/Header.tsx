@@ -15,11 +15,12 @@ export default function Navbar() {
 	const menuRef = useRef<HTMLDivElement>(null)
 	const pathname = usePathname()
 
-	const navItems: {name: string; href: string; hasDropdown?: boolean}[] = [
+	const navItems: {name: string; href: string; hasDropdown?: boolean; highlight?: boolean}[] = [
 		{name: 'Home', href: '/'},
 		{name: 'Projects', href: '/projects'},
 		{name: 'About Us', href: '/about-us'},
 		{name: 'Blog', href: '/blogs'},
+		{name: 'Join Kumbh', href: '/kumbh', highlight: true},
 	]
 
 	useEffect(() => {
@@ -103,7 +104,9 @@ export default function Navbar() {
 	}, [isVisible, isLoading]);
 
 	return (
+		<header>
 		<nav
+			aria-label='Primary'
 			ref={navRef}
 			className="fixed top-3 left-0 right-0 mx-auto z-9999 w-[95%] md:w-[80%] max-w-4xl"
 			style={{ opacity: 0, transform: 'translateY(-100px)' }} // Initial state to prevent FOUC
@@ -117,10 +120,10 @@ export default function Navbar() {
 				<div
 					className={`flex items-center justify-between w-full gap-4 sm:gap-20 transition-all duration-300`}>
 					{/* Logo */}
-					<Link href='/'>
+					<Link href='/' aria-label='TheCraftSync home'>
 						<Image
 							src={logo}
-							alt='Logo'
+							alt='TheCraftSync'
 							width={40}
 							height={40}
 							className='h-6 sm:h-8 w-auto shrink-0'
@@ -128,16 +131,17 @@ export default function Navbar() {
 					</Link>
 
 					{/* Desktop Navigation */}
-					<div className='hidden lg:flex items-center gap-5'>
+					<ul className='hidden lg:flex items-center gap-5'>
 						{navItems.map((item, index) => (
+							<li key={index}>
 							<Link
-								key={index}
 								href={item.href}
 								className={`transition-colors duration-300 text-sm font-medium flex items-center gap-1 group whitespace-nowrap ${
 									pathname === item.href
 										? 'text-white'
 										: 'text-zinc-400 hover:text-white'
 								}`}>
+								{item.highlight && <span aria-hidden='true' className='h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse' />}
 								{item.name}
 								{item.hasDropdown && (
 									<svg
@@ -154,15 +158,16 @@ export default function Navbar() {
 									</svg>
 								)}
 							</Link>
+							</li>
 						))}
-					</div>
+					</ul>
 
 					{/* Contact Button - Desktop */}
 					<div>
-						<Link href='/contact'>
-							<button className='hidden lg:flex cursor-pointer items-center gap-2 border-2 border-gray-800 text-white px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 hover:bg-white hover:text-black group'>
-								Contact Us
-							</button>
+						<Link
+							href='/contact'
+							className='hidden lg:flex cursor-pointer items-center gap-2 border-2 border-gray-800 text-white px-6 py-2.5 rounded-full font-medium text-sm transition-all duration-300 hover:bg-white hover:text-black group'>
+							Contact Us
 						</Link>
 					</div>
 
@@ -196,10 +201,10 @@ export default function Navbar() {
 					<div
 						ref={menuRef}
 						className='lg:hidden mt-12 flex flex-col justify-between flex-1 h-full w-full'>
-						<div className='flex flex-col gap-6 text-center'>
+						<ul className='flex flex-col gap-6 text-center'>
 							{navItems.map((item, index) => (
+								<li key={index}>
 								<Link
-									key={index}
 									href={item.href}
 									className={`text-3xl font-heading font-bold transition-colors ${
 										pathname === item.href
@@ -208,9 +213,11 @@ export default function Navbar() {
 									}`}
 									onClick={() => setIsMenuOpen(false)}>
 									{item.name}
+									{item.highlight && <span aria-hidden='true' className='ml-3 inline-block h-2 w-2 rounded-full bg-orange-500 align-middle' />}
 								</Link>
+								</li>
 							))}
-						</div>
+						</ul>
 
 						{/* Contact Button - Mobile */}
 						<div className='flex flex-col gap-4 w-full'>
@@ -225,5 +232,6 @@ export default function Navbar() {
 				)}
 			</div>
 		</nav>
+		</header>
 	)
 }

@@ -6,7 +6,9 @@ import gsap from 'gsap'
 import { ArrowLeft } from 'lucide-react'
 
 interface BlogContentProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
   post: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
   recentPosts: any[];
 }
 
@@ -33,7 +35,7 @@ export default function BlogContent({ post, recentPosts }: BlogContentProps) {
 	}, [post])
 
 	return (
-		<main className='min-h-screen bg-[#f8fafc] w-full text-[#1a1a1a]'>
+		<div className='min-h-screen bg-[#f8fafc] w-full text-[#1a1a1a]'>
 			{/* Navigation */}
 			<div className='fixed bottom-8 right-8 md:bottom-auto md:right-auto md:top-8 md:left-8 z-50'>
 				<Link
@@ -47,8 +49,9 @@ export default function BlogContent({ post, recentPosts }: BlogContentProps) {
 				</Link>
 			</div>
 
+			<article itemScope itemType='https://schema.org/BlogPosting'>
 			{/* Hero Section */}
-			<div className='relative w-full h-screen overflow-hidden bg-black'>
+			<header className='relative w-full h-screen overflow-hidden bg-black'>
 				<div className='absolute inset-0 bg-black/40 z-10' />
 				<img
 					ref={heroRef}
@@ -62,16 +65,16 @@ export default function BlogContent({ post, recentPosts }: BlogContentProps) {
 							<span className='bg-white text-black px-4 py-1.5 rounded-full text-xs font-bold tracking-widest uppercase'>
 								{post.category?.name || 'Uncategorized'}
 							</span>
-							<span className='text-gray-200 font-descriptive text-sm'>
+							<time dateTime={new Date(post.date).toISOString()} itemProp='datePublished' className='text-gray-200 font-descriptive text-sm'>
 								{new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-							</span>
+							</time>
 						</div>
-						<h1 className='font-heading text-4xl md:text-6xl lg:text-8xl font-bold leading-[0.9] tracking-tighter max-w-5xl text-white text-center md:text-left'>
+						<h1 itemProp='headline' className='font-heading text-4xl md:text-6xl lg:text-8xl font-bold leading-[0.9] tracking-tighter max-w-5xl text-white text-center md:text-left'>
 							{post.title}
 						</h1>
 					</div>
 				</div>
-			</div>
+			</header>
 
 			{/* Content Section */}
 			<div className='max-w-4xl mx-auto px-6 py-20 md:py-32'>
@@ -98,6 +101,7 @@ export default function BlogContent({ post, recentPosts }: BlogContentProps) {
 					dangerouslySetInnerHTML={{ __html: post.content }}
 				/>
 			</div>
+			</article>
 
 			{/* More Insights Section */}
 			<div className='w-full bg-white py-20 px-4 md:py-32 border-t border-gray-100'>
@@ -151,6 +155,6 @@ export default function BlogContent({ post, recentPosts }: BlogContentProps) {
 					</div>
 				</div>
 			</div>
-		</main>
+		</div>
 	)
 }

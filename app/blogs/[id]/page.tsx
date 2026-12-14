@@ -5,6 +5,7 @@ import '../../models/Category'
 import BlogContent from './BlogContent'
 import { notFound } from 'next/navigation'
 import { Metadata } from 'next'
+import { sanitizeBlogHtml } from '../../lib/sanitizeHtml'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -29,7 +30,7 @@ async function getPostData(idOrSlug: string) {
     .lean()
 
   return {
-    post: JSON.parse(JSON.stringify(post)),
+    post: { ...JSON.parse(JSON.stringify(post)), content: sanitizeBlogHtml(post.content) },
     recentPosts: JSON.parse(JSON.stringify(recentPostsData))
   }
 }
@@ -38,16 +39,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params
   const data = await getPostData(id)
   
-  if (!data) return { title: 'Post Not Found' }
+  if (!data) return { title: 'Post Not Found', robots: { index: false, follow: false } }
+
+  const url = `https://www.thecraftsync.com/blogs/${data.post.slug || data.post._id}`
 
   return {
-    title: data.post.metaTitle || data.post.title,
+    title: { absolute: data.post.metaTitle || `${data.post.title} | TheCraftSync` },
     description: data.post.metaDescription,
+    authors: data.post.author ? [{ name: data.post.author }] : undefined,
+    alternates: { canonical: url },
     openGraph: {
       title: data.post.title,
       description: data.post.metaDescription,
+      url,
+      siteName: 'TheCraftSync',
       images: [data.post.image],
       type: 'article',
+      publishedTime: data.post.date,
+      modifiedTime: data.post.updatedAt || data.post.date,
+      authors: data.post.author ? [data.post.author] : undefined,
     },
     twitter: {
       card: 'summary_large_image',
@@ -66,5 +76,41 @@ export default async function BlogPostPage({ params }: PageProps) {
     notFound()
   }
 
-  return <BlogContent post={data.post} recentPosts={data.recentPosts} />
+  const url = `https://www.thecraftsync.com/blogs/${data.post.slug || data.post._id}`
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BlogPosting',
+        '@id': `${url}#article`,
+        mainEntityOfPage: url,
+        headline: data.post.title,
+        description: data.post.metaDescription,
+        image: data.post.image,
+        datePublished: data.post.date,
+        dateModified: data.post.updatedAt || data.post.date,
+        author: { '@type': 'Person', name: data.post.author || 'TheCraftSync' },
+        publisher: { '@id': 'https://www.thecraftsync.com/#organization' },
+        articleSection: data.post.category?.name,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.thecraftsync.com' },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://www.thecraftsync.com/blogs' },
+          { '@type': 'ListItem', position: 3, name: data.post.title, item: url },
+        ],
+      },
+    ],
+  }
+
+  return (
+    <>
+      <script
+        type='application/ld+json'
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+      />
+      <BlogContent post={data.post} recentPosts={data.recentPosts} />
+    </>
+  )
 }

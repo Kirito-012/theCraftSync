@@ -15,6 +15,7 @@ const Users = () => {
     React.useEffect(() => {
         const initData = async () => {
             setLoading(true)
+            // eslint-disable-next-line react-hooks/immutability -- declared below, runs after mount
             await Promise.all([fetchCurrentUser(), fetchUsers()])
             setLoading(false)
         }

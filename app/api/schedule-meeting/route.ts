@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { google } from 'googleapis';
 import { Resend } from 'resend';
+import { escapeHtml, escapeMultiline, clientIp, rateLimited, tooMany } from '@/app/lib/security';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -23,6 +24,7 @@ const setCredentials = () => {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
+    if (rateLimited('meet:' + clientIp(req), 4, 60 * 60 * 1000)) return tooMany();
     const { name, email, date, time } = body;
 
     if (!name || !email || !date || !time) {
@@ -31,6 +33,14 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof date !== 'string' || typeof time !== 'string' ||
+        name.trim().length < 2 || name.length > 100 || email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,2}:\d{2} (AM|PM)$/.test(time)) {
+      return NextResponse.json({ error: 'Please check the details and try again' }, { status: 400 });
+    }
+    const safeName = escapeHtml(name.trim());
+    const safeEmail = escapeHtml(email.trim());
 
     // 1. Authenticate with Google
     if (!process.env.GOOGLE_REFRESH_TOKEN) {
@@ -44,7 +54,8 @@ export async function POST(req: NextRequest) {
     // Parse date ("YYYY-MM-DD") and time ("10:00 AM")
     const [year, month, day] = date.split('-');
     const [timeStr, period] = time.split(' ');
-    let [hours, minutes] = timeStr.split(':').map(Number);
+    const [rawHours, minutes] = timeStr.split(':').map(Number);
+    let hours = rawHours;
 
     if (period === 'PM' && hours !== 12) hours += 12;
     if (period === 'AM' && hours === 12) hours = 0;
@@ -133,7 +144,7 @@ export async function POST(req: NextRequest) {
                     <td style="padding: 0 48px 40px 48px;">
                       <div style="height: 1px; background: linear-gradient(90deg, transparent, #27272a, transparent); margin-bottom: 40px;"></div>
                       
-                      <h2 style="color: #ffffff; font-size: 28px; font-weight: 700; margin: 0 0 20px 0; letter-spacing: -0.5px;">Hi ${name},</h2>
+                      <h2 style="color: #ffffff; font-size: 28px; font-weight: 700; margin: 0 0 20px 0; letter-spacing: -0.5px;">Hi ${safeName},</h2>
                       <p style="color: #d4d4d8; font-size: 16px; line-height: 1.7; margin: 0 0 32px 0;">
                         We're excited to meet you! Your 15-minute introductory consultation has been successfully scheduled. We've prepared everything to help you explore the potential of your digital vision.
                       </p>
@@ -217,7 +228,7 @@ export async function POST(req: NextRequest) {
                   </tr>
                   <tr>
                     <td style="padding: 40px 32px;">
-                      <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin: 0 0 24px 0;">${name} just booked a call</h2>
+                      <h2 style="color: #0f172a; font-size: 20px; font-weight: 700; margin: 0 0 24px 0;">${safeName} just booked a call</h2>
                       
                       <div style="background-color: #f1f5f9; border-radius: 12px; padding: 24px;">
                         <table border="0" cellpadding="0" cellspacing="0" width="100%">
@@ -226,8 +237,8 @@ export async function POST(req: NextRequest) {
                           </tr>
                           <tr>
                             <td style="color: #0f172a; font-size: 16px; font-weight: 500; padding-bottom: 16px;">
-                              ${name}<br>
-                              <a href="mailto:${email}" style="color: #3b82f6; text-decoration: none;">${email}</a>
+                              ${safeName}<br>
+                              <a href="mailto:${safeEmail}" style="color: #3b82f6; text-decoration: none;">${safeEmail}</a>
                             </td>
                           </tr>
                           <tr>
@@ -258,6 +269,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, link: googleMeetLink });
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
   } catch (error: any) {
     if (error.message?.includes('invalid_grant')) {
       console.error('CRITICAL OAUTH ERROR: invalid_grant');

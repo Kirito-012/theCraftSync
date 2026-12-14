@@ -118,28 +118,6 @@ const ContactInfoSection = () => {
 						</div>
 
 						<div className='space-y-8'>
-							<div className='flex items-start gap-4'>
-								<div className='w-10 h-10 rounded-full border border-zinc-800 flex items-center justify-center bg-zinc-900/50 shrink-0 text-zinc-400'>
-									<MapPin className='w-4 h-4' />
-								</div>
-								<div>
-									<p className='text-xs font-bold uppercase tracking-widest text-zinc-500 mb-1'>
-										Coimbatore Office
-									</p>
-									<p className='text-xl text-white font-medium'>
-										Coimbatore, Tamil Nadu
-									</p>
-									<p className='text-zinc-500 font-light mt-1'>
-										Rishabh Mutha
-									</p>
-									<a
-										href='tel:+919265052939'
-										className='text-zinc-400 font-light mt-1 inline-block hover:text-white transition-colors'>
-										+91 92650 52939
-									</a>
-								</div>
-							</div>
-
 							<div
 								ref={locationBlockRef}
 								className='flex items-start gap-4'>
@@ -188,15 +166,18 @@ const ContactInfoSection = () => {
 							ref={socialsRef}
 							className='flex gap-4'>
 							{[
-								{icon: Linkedin, href: 'https://www.linkedin.com/company/thecraftsync/'},
+								{icon: Linkedin, name: 'LinkedIn', href: 'https://www.linkedin.com/company/thecraftsync/'},
 							
-								{icon: Instagram, href: 'https://www.instagram.com/thecraftsync/'},
+								{icon: Instagram, name: 'Instagram', href: 'https://www.instagram.com/thecraftsync/'},
 							].map((social, idx) => (
 								<a
 									key={idx}
 									href={social.href}
+									aria-label={`TheCraftSync on ${social.name}`}
+									target='_blank'
+									rel='noopener noreferrer'
 									className='w-12 h-12 rounded-full border border-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-900 hover:border-zinc-700 transition-all duration-300 group'>
-									<social.icon className='w-5 h-5 group-hover:scale-110 transition-transform duration-300' />
+									<social.icon aria-hidden='true' className='w-5 h-5 group-hover:scale-110 transition-transform duration-300' />
 								</a>
 							))}
 						</div>

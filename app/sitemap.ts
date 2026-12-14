@@ -17,11 +17,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/blogs',
     '/services',
     '/tools',
-    '/kumbh-2027',
+    '/kumbh',
     '/privacy-policy',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
     changeFrequency: 'weekly',
     priority: route === '' ? 1 : 0.8,
   }))
@@ -29,7 +28,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 2. Case Study Routes (from library)
   const caseStudyRoutes: MetadataRoute.Sitemap = projectsData.map((project) => ({
     url: `${baseUrl}/case-study/${project.slug}`,
-    lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.7,
   }))
@@ -37,7 +35,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 2b. Service Detail Routes (from library)
   const serviceRoutes: MetadataRoute.Sitemap = servicesData.map((service) => ({
     url: `${baseUrl}/services/${service.slug}`,
-    lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.8,
   }))
@@ -45,7 +42,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // 2c. Tool Detail Routes (from library)
   const toolRoutes: MetadataRoute.Sitemap = toolsData.map((tool) => ({
     url: `${baseUrl}/tools/${tool.slug}`,
-    lastModified: new Date(),
     changeFrequency: 'monthly',
     priority: 0.8,
   }))
@@ -55,6 +51,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     await connectDB()
     const blogs = await Blog.find({}, 'slug _id updatedAt').lean()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
     blogRoutes = blogs.map((blog: any) => ({
       url: `${baseUrl}/blogs/${blog.slug || blog._id}`,
       lastModified: blog.updatedAt || new Date(),

@@ -1,13 +1,19 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { escapeHtml, escapeMultiline, clientIp, rateLimited, tooMany } from '@/app/lib/security';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(req: NextRequest) {
   try {
+    if (rateLimited('news:' + clientIp(req), 5, 10 * 60 * 1000)) return tooMany();
     const body = await req.json();
     const { email } = body;
+    if (typeof email !== 'string' || email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+      return NextResponse.json({ error: 'Please enter a valid email address' }, { status: 400 });
+    }
+    const safeEmail = escapeHtml(email.trim());
 
     if (!email) {
       return NextResponse.json(
@@ -28,7 +34,7 @@ export async function POST(req: NextRequest) {
               <h2 style="color: #333;">New Newsletter Subscriber</h2>
               <p>A new user has requested to subscribe to the newsletter.</p>
               <div style="background-color: #f9f9fa; padding: 15px; border-radius: 4px; margin: 20px 0;">
-                <strong>Email:</strong> <a href="mailto:${email}" style="color: #2563eb;">${email}</a>
+                <strong>Email:</strong> <a href="mailto:${safeEmail}" style="color: #2563eb;">${safeEmail}</a>
               </div>
               <p style="font-size: 12px; color: #666; margin-top: 30px;">
                 Received on ${new Date().toLocaleString()}

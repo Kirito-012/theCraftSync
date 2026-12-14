@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin/', '/api/'],
+      disallow: ['/admin/', '/api/', '/login', '/signup'],
     },
     sitemap: 'https://www.thecraftsync.com/sitemap.xml',
   }

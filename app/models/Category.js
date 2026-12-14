@@ -1,4 +1,4 @@
-const mongoose = require('mongoose')
+import mongoose from 'mongoose'
 
 const categorySchema = new mongoose.Schema(
 	{
@@ -44,4 +44,4 @@ categorySchema.pre('save', function () {
 	}
 })
 
-module.exports = mongoose.models.Category || mongoose.model('Category', categorySchema)
+export default mongoose.models.Category || mongoose.model('Category', categorySchema)

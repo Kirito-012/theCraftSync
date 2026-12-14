@@ -75,7 +75,7 @@ const MobileProjects = () => {
   return (
     <div className="w-full min-h-screen bg-black text-white pb-20 pt-24 px-4">
       <div className="mb-8">
-        <h1 className="text-4xl font-black mb-2">Our Work</h1>
+        <h2 className="text-4xl font-black mb-2">Our Work</h2>
         <p className="text-gray-400">Curated digital experiences.</p>
       </div>
 

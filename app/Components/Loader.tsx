@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 
 interface LoaderProps {
@@ -15,9 +15,21 @@ const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
   const progressBarRef = useRef<HTMLDivElement>(null);
   const panelsRef = useRef<HTMLDivElement>(null);
 
+  // Keep the latest callback without restarting the animation when the parent re-renders
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
+
   useEffect(() => {
     // Disable scroll during loading
     document.body.style.overflow = 'hidden';
+
+    // Failsafe: never keep visitors behind the intro for more than 3s
+    const failsafe = window.setTimeout(() => {
+      document.body.style.overflow = '';
+      onCompleteRef.current();
+    }, 3000);
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
@@ -34,22 +46,22 @@ const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
       tl.to(letters || [], {
         y: 0,
         opacity: 1,
-        duration: 1,
-        stagger: 0.03,
+        duration: 0.5,
+        stagger: 0.015,
         ease: 'power4.out',
       })
       .to(progressWrapperRef.current, {
         opacity: 1,
         y: 0,
-        duration: 0.8,
+        duration: 0.4,
         ease: 'power3.out',
-      }, "-=0.5");
+      }, "-=0.35");
 
       // Animate progress with direct DOM update (No React State Re-renders)
       const count = { val: 0 };
       tl.to(count, {
         val: 100,
-        duration: 2,
+        duration: 0.7,
         ease: 'power2.inOut',
         onUpdate: () => {
           if (progressTextRef.current) {
@@ -60,18 +72,18 @@ const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
 
       tl.to(progressBarRef.current, {
         width: '100%',
-        duration: 2,
+        duration: 0.7,
         ease: 'power2.inOut',
       }, "<");
 
       // Wait a bit at 100%
-      tl.to({}, { duration: 0.3 });
+      tl.to({}, { duration: 0.1 });
 
       // Exit animations
       tl.to([textRef.current, progressWrapperRef.current], {
         y: -40,
         opacity: 0,
-        duration: 0.6,
+        duration: 0.3,
         ease: 'power2.in',
       });
 
@@ -81,7 +93,7 @@ const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
         tl.to(panels, {
           scaleY: 0,
           transformOrigin: 'top',
-          duration: 0.8,
+          duration: 0.5,
           stagger: 0.1,
           ease: 'expo.inOut',
           onStart: () => {
@@ -90,22 +102,23 @@ const Loader: React.FC<LoaderProps> = ({ onComplete }) => {
           },
           onComplete: () => {
              document.body.style.overflow = '';
-             onComplete();
+             onCompleteRef.current();
           }
         }, "-=0.2");
       } else {
          document.body.style.overflow = '';
-         onComplete();
+         onCompleteRef.current();
       }
 
       tl.set(loaderRef.current, { display: 'none' });
     });
 
     return () => {
+      window.clearTimeout(failsafe);
       ctx.revert();
       document.body.style.overflow = '';
     };
-  }, [onComplete]);
+  }, []);
 
   const name = "THECRAFTSYNC";
 

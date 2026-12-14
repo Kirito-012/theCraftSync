@@ -10,6 +10,7 @@ const Blogs: React.FC = () => {
   const headerRef = useRef<HTMLDivElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
   const [blogPosts, setBlogPosts] = useState<any[]>([]);
 
   useEffect(() => {

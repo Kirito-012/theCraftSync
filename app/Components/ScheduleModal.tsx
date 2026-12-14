@@ -64,6 +64,7 @@ const ScheduleModal: React.FC<ScheduleModalProps> = ({ isOpen, onClose }) => {
       }
 
       setStep('success')
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- CMS JSON, shape is dynamic
     } catch (err: any) {
       setError(err.message)
     } finally {
@@ -228,7 +229,7 @@ const ScheduleModal: React.FC<ScheduleModalProps> = ({ isOpen, onClose }) => {
                   </div>
                   <h3 className="text-2xl font-bold text-white mb-2">Meeting Scheduled!</h3>
                   <p className="text-zinc-400 mb-6">
-                    We've sent a confirmation email to {formData.email}.
+                    We&apos;ve sent a confirmation email to {formData.email}.
                   </p>
                   <button
                     onClick={resetModal}

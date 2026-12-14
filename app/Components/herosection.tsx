@@ -94,11 +94,13 @@ const HeroSection: React.FC<HeroSectionProps> = ({ startAnimation = true }) => {
         loop
         muted
         playsInline
+        preload="metadata"
+        aria-hidden="true"
         poster="https://res.cloudinary.com/din6jl7de/video/upload/v1770281825/15149020_1920_1080_24fps_1_tuhwlw.jpg"
         className="absolute inset-0 w-full h-full object-cover opacity-40 scale-105"
       >
         <source 
-          src="https://res.cloudinary.com/din6jl7de/video/upload/f_auto,q_auto,vc_auto/v1770281825/15149020_1920_1080_24fps_1_tuhwlw.mp4" 
+          src="https://res.cloudinary.com/din6jl7de/video/upload/w_1280,c_limit,q_auto:low,f_auto,vc_auto,eo_15/v1770281825/15149020_1920_1080_24fps_1_tuhwlw.mp4" 
           type="video/mp4" 
         />
       </video>

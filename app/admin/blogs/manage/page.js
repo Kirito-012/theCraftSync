@@ -167,7 +167,8 @@ const ManageBlogs = () => {
 
             const response = await axios.put(
                 `${process.env.NEXT_PUBLIC_API_URL}/api/blogs/${editModal.blog._id}`,
-                blogData
+                blogData,
+                { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
             )
 
             if (response.data.success) {
@@ -192,7 +193,8 @@ const ManageBlogs = () => {
 
         try {
             const response = await axios.delete(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/blogs/${id}`
+                `${process.env.NEXT_PUBLIC_API_URL}/api/blogs/${id}`,
+                { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } }
             )
 
             if (response.data.success) {

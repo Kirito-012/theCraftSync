@@ -29,7 +29,15 @@ export interface KumbhField {
 	min?: number
 	max?: number
 	/** how to treat the text: person names must look like names, links are one URL/@handle per line */
-	kind?: 'name' | 'links'
+	kind?: 'name' | 'links' | 'ref'
+	/** render a select as a segmented toggle */
+	ui?: 'toggle'
+	/** pre-selected option for selects */
+	defaultValue?: string
+	/** only shown (and validated / stored) when another field has this value */
+	showIf?: { field: string; equals: string }
+	/** per-value wording overrides, keyed by the value of the form's switchField */
+	variants?: Record<string, { label?: string; placeholder?: string; help?: string }>
 	/** 'mobile' = Indian mobile / international, 'any' = also accepts landline-style 10 digit numbers */
 	phoneMode?: 'mobile' | 'any'
 	autoComplete?: string
@@ -47,8 +55,13 @@ export interface KumbhFormConfig {
 	nameField: string
 	emailField: string
 	phoneField: string
+	/** a toggle field whose value switches wording (variants) and visibility (showIf) of other fields */
+	switchField?: string
 	fields: KumbhField[]
 }
+
+export const ORG_COLLEGE = 'College / University'
+export const ORG_NGO = 'NGO'
 
 export const TRACKS = [
 	'Video Editing & Content Creation',
@@ -68,22 +81,48 @@ const AVAILABILITY = [
 export const KUMBH_FORMS: Record<KumbhType, KumbhFormConfig> = {
 	institution: {
 		type: 'institution',
-		label: 'College / University',
-		short: 'Institution',
+		label: 'College / University / NGO',
+		short: 'Institution / NGO',
 		nameField: 'institutionName',
 		emailField: 'email',
 		phoneField: 'phone',
+		switchField: 'orgKind',
 		fields: [
-			{ name: 'institutionName', label: 'College / University name', type: 'text', required: true, minLength: 3, maxLength: 160, full: true, autoComplete: 'organization' },
-			{ name: 'campusCity', label: 'Campus / City', type: 'text', required: true, maxLength: 120, autoComplete: 'address-level2' },
-			{ name: 'departments', label: 'Department(s)', type: 'text', required: true, maxLength: 200, placeholder: 'e.g. Mass Communication, Computer Science' },
-			{ name: 'principalName', label: 'Principal / Director', type: 'text', kind: 'name', maxLength: 120 },
-			{ name: 'nodalOfficer', label: 'Nodal officer', type: 'text', kind: 'name', required: true, maxLength: 120, placeholder: 'Faculty / placement officer', autoComplete: 'name' },
-			{ name: 'email', label: 'Official email', type: 'email', required: true, maxLength: 160, placeholder: 'placement@college.edu', autoComplete: 'email', help: 'Use your institution’s official address so we can verify the nomination.' },
+			{ name: 'orgKind', label: 'Registering as', type: 'select', ui: 'toggle', required: true, options: [ORG_COLLEGE, ORG_NGO], defaultValue: ORG_COLLEGE, full: true, exportLabel: 'Organisation type' },
+			{
+				name: 'institutionName', label: 'College / University name', type: 'text', required: true, minLength: 3, maxLength: 160, full: true, autoComplete: 'organization', exportLabel: 'Institution / NGO name',
+				variants: { [ORG_NGO]: { label: 'NGO / organisation name' } },
+			},
+			{
+				name: 'campusCity', label: 'Campus / City', type: 'text', required: true, maxLength: 120, autoComplete: 'address-level2', exportLabel: 'Campus / office city',
+				variants: { [ORG_NGO]: { label: 'Office / City' } },
+			},
+			{ name: 'departments', label: 'Department(s)', type: 'text', required: true, maxLength: 200, placeholder: 'e.g. Mass Communication, Computer Science', showIf: { field: 'orgKind', equals: ORG_COLLEGE } },
+			{ name: 'focusAreas', label: 'Focus areas', type: 'text', required: true, maxLength: 200, placeholder: 'e.g. Education, Health, Youth development', showIf: { field: 'orgKind', equals: ORG_NGO } },
+			{ name: 'registrationNo', label: 'Registration number', type: 'text', kind: 'ref', required: true, maxLength: 60, placeholder: 'e.g. S/12345/2015', help: 'Society, Trust or Section 8 company registration number.', showIf: { field: 'orgKind', equals: ORG_NGO } },
+			{
+				name: 'principalName', label: 'Principal / Director', type: 'text', kind: 'name', maxLength: 120, exportLabel: 'Principal / Director / Founder',
+				variants: { [ORG_NGO]: { label: 'Founder / President / Director' } },
+			},
+			{
+				name: 'nodalOfficer', label: 'Nodal officer', type: 'text', kind: 'name', required: true, maxLength: 120, placeholder: 'Faculty / placement officer', autoComplete: 'name', exportLabel: 'Nodal officer / coordinator',
+				variants: { [ORG_NGO]: { label: 'Programme coordinator', placeholder: 'The person we should speak to' } },
+			},
+			{
+				name: 'email', label: 'Official email', type: 'email', required: true, maxLength: 160, placeholder: 'placement@college.edu', autoComplete: 'email', help: 'Use your institution’s official address so we can verify the nomination.',
+				variants: { [ORG_NGO]: { placeholder: 'contact@yourngo.org', help: 'Use your NGO’s official address so we can verify the registration.' } },
+			},
 			{ name: 'phone', label: 'Contact number', type: 'tel', required: true, phoneMode: 'any', maxLength: 20, placeholder: '98765 43210', autoComplete: 'tel' },
-			{ name: 'studentCount', label: 'Number of students', type: 'number', required: true, min: 1, max: 5000, placeholder: 'e.g. 25' },
-			{ name: 'studentYear', label: 'Course / year', type: 'text', maxLength: 120, placeholder: 'e.g. BJMC, 2nd and 3rd year' },
-			{ name: 'categories', label: 'Preferred student categories', type: 'multicheck', required: true, options: TRACKS, full: true, help: 'Pick every track you would like to nominate students for.' },
+			{ name: 'website', label: 'Website / social page', type: 'url', maxLength: 300, full: true, placeholder: 'https://', showIf: { field: 'orgKind', equals: ORG_NGO } },
+			{
+				name: 'studentCount', label: 'Number of students', type: 'number', required: true, min: 1, max: 5000, placeholder: 'e.g. 25', exportLabel: 'Students / volunteers',
+				variants: { [ORG_NGO]: { label: 'Number of volunteers' } },
+			},
+			{ name: 'studentYear', label: 'Course / year', type: 'text', maxLength: 120, placeholder: 'e.g. BJMC, 2nd and 3rd year', showIf: { field: 'orgKind', equals: ORG_COLLEGE } },
+			{
+				name: 'categories', label: 'Preferred student categories', type: 'multicheck', required: true, options: TRACKS, full: true, help: 'Pick every track you would like to nominate students for.',
+				variants: { [ORG_NGO]: { label: 'Preferred volunteer categories', help: 'Pick every track you would like to send volunteers for.' } },
+			},
 			{ name: 'notes', label: 'Anything else we should know?', type: 'textarea', maxLength: 1000, full: true },
 		],
 	},
@@ -166,9 +205,29 @@ export function normalizeValue(f: KumbhField, v: unknown): unknown {
 	return s
 }
 
+/** Fields that apply for the current values: hidden ones dropped, wording picked per switchField value. */
+export function activeFields(type: KumbhType, values: Record<string, unknown>): KumbhField[] {
+	const cfg = KUMBH_FORMS[type]
+	const sw = cfg.switchField ? String(values[cfg.switchField] ?? '') : ''
+	return cfg.fields
+		.filter((f) => !f.showIf || String(values[f.showIf.field] ?? '') === f.showIf.equals)
+		.map((f) => {
+			const v = sw ? f.variants?.[sw] : undefined
+			return v ? { ...f, ...v } : f
+		})
+}
+
 export function normalizeKumbh(type: KumbhType, values: Record<string, unknown>) {
+	const cfg = KUMBH_FORMS[type]
+	const all: Record<string, unknown> = {}
+	for (const f of cfg.fields) {
+		let v = normalizeValue(f, values[f.name])
+		if (v === '' && f.defaultValue) v = f.defaultValue
+		all[f.name] = v
+	}
+	// Fields that do not apply (e.g. college fields for an NGO) are dropped
 	const out: Record<string, unknown> = {}
-	for (const f of KUMBH_FORMS[type].fields) out[f.name] = normalizeValue(f, values[f.name])
+	for (const f of activeFields(type, all)) out[f.name] = all[f.name]
 	return out
 }
 
@@ -263,6 +322,7 @@ export function validateField(f: KumbhField, raw: unknown): string {
 
 	// text / textarea
 	if (f.kind === 'name') return NAME_RE.test(s) && s.length >= 2 ? '' : 'Enter a valid name (letters only)'
+	if (f.kind === 'ref') return /^[A-Za-z0-9][A-Za-z0-9\/\-. ]{3,59}$/.test(s) ? '' : 'Enter the registration number as on your certificate'
 	if (f.kind === 'links') {
 		const lines = s.split('\n').map((l) => l.trim()).filter(Boolean)
 		const ok = lines.length > 0 && lines.every((l) => validUrl(l) || /^@[\w.]{2,}$/.test(l))
@@ -278,7 +338,7 @@ export function validateKumbh(
 	values: Record<string, unknown>
 ): Record<string, string> {
 	const errors: Record<string, string> = {}
-	for (const f of KUMBH_FORMS[type].fields) {
+	for (const f of activeFields(type, values)) {
 		const msg = validateField(f, values[f.name])
 		if (msg) errors[f.name] = msg
 	}

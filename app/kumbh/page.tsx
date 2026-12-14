@@ -8,23 +8,54 @@ import HeroVideo from './HeroVideo'
 import ApplySection from './ApplySection'
 
 const CLD = 'https://res.cloudinary.com/dhlvq35cc/video/upload'
-const CLD_ID = 'v1795684707/1000116616_1_rug02i'
-// Optimised: H.264 high profile, 1920px wide, good quality (original is 7.5 MB). Poster = first frame.
-const HERO_VIDEO = process.env.NEXT_PUBLIC_KUMBH_HERO_VIDEO || `${CLD}/f_mp4,vc_h264:high,q_auto:good,w_1920/${CLD_ID}.mp4`
+const CLD_ID = 'v1796993341/kumbh-hero-15s-crf25_aazjdh'
+// Already compressed before upload (1080p, 24 fps, H.264, faststart, 8.8 MB), so it is served as-is.
+// Adding q_auto here would re-encode it and cost quality. Poster = first frame.
+const HERO_VIDEO = process.env.NEXT_PUBLIC_KUMBH_HERO_VIDEO || `${CLD}/${CLD_ID}.mp4`
 const HERO_POSTER = `${CLD}/so_0,f_jpg,q_auto:good,w_1920/${CLD_ID}.jpg`
 
 export const metadata: Metadata = {
 	title: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
 	description:
 		'Join the Kumbh 2027 programme in Haridwar. Internships and volunteer roles for college students, plus partnerships for institutions and media houses. Real field experience alongside officials and administration teams.',
-	alternates: { canonical: 'https://www.thecraftsync.com/kumbh-2027' },
+	alternates: { canonical: 'https://www.thecraftsync.com/kumbh' },
 	openGraph: {
 		title: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
 		description:
 			'Real experience at the Kumbh. Apply as a college, a student volunteer or a media partner.',
-		url: 'https://www.thecraftsync.com/kumbh-2027',
-		images: [{ url: '/kumbh/haridwar-ghats.jpg', width: 1600, height: 1067 }],
+		url: 'https://www.thecraftsync.com/kumbh',
+		siteName: 'TheCraftSync',
+		type: 'website',
+		images: [{ url: '/kumbh/haridwar-ghats.jpg', width: 1600, height: 1067, alt: 'Haridwar ghats during the Kumbh Mela' }],
 	},
+	twitter: {
+		card: 'summary_large_image',
+		title: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
+		description: 'Real experience at the Kumbh. Apply as a college, NGO, student volunteer or media partner.',
+		images: ['/kumbh/haridwar-ghats.jpg'],
+	},
+}
+
+const PAGE_SCHEMA = {
+	'@context': 'https://schema.org',
+	'@graph': [
+		{
+			'@type': 'WebPage',
+			'@id': 'https://www.thecraftsync.com/kumbh#webpage',
+			url: 'https://www.thecraftsync.com/kumbh',
+			name: 'Kumbh 2027 Internship & Volunteer Programme, Haridwar',
+			inLanguage: 'en',
+			isPartOf: { '@id': 'https://www.thecraftsync.com/#website' },
+			about: { '@type': 'Place', name: 'Haridwar, Uttarakhand, India' },
+		},
+		{
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.thecraftsync.com' },
+				{ '@type': 'ListItem', position: 2, name: 'Kumbh', item: 'https://www.thecraftsync.com/kumbh' },
+			],
+		},
+	],
 }
 
 const TRACK_CARDS = [
@@ -102,7 +133,8 @@ const STEPS = [
 
 export default function Kumbh2027Page() {
 	return (
-		<main className='kumbh'>
+		<div className='kumbh'>
+			<script type='application/ld+json' dangerouslySetInnerHTML={{ __html: JSON.stringify(PAGE_SCHEMA) }} />
 			{/* ───────────── HERO ───────────── */}
 			<section className='relative flex min-h-[100svh] items-end overflow-hidden bg-black'>
 				<div className='absolute inset-0'>
@@ -313,6 +345,6 @@ export default function Kumbh2027Page() {
 
 			{/* ───────────── APPLY ───────────── */}
 			<ApplySection />
-		</main>
+		</div>
 	)
 }
