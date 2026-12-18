@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await resend.emails.send({
-      from: 'TheCraftSync Bot <onboarding@resend.dev>', // Or a configured domain if available
+      from: 'TheCraftSync Bot <noreply@thecraftsync.com>',
       to: ['manikbansal@thecraftsync.com'],
       subject: 'New Chatbot Inquiry',
       html: `

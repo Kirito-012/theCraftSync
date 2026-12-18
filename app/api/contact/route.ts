@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
     const safeMessage = esc(message).replace(/\n/g, '<br>');
 
     const data = await resend.emails.send({
-      from: 'TheCraftSync Contact <onboarding@resend.dev>', // Or a configured domain if available
+      from: 'TheCraftSync Contact <noreply@thecraftsync.com>',
       to: ['manikbansal@thecraftsync.com'],
       subject: `New Project Inquiry from ${name}`,
       html: `

@@ -20,6 +20,9 @@ const kumbhApplicationSchema = new mongoose.Schema(
 			index: true,
 		},
 		adminNotes: { type: String, default: '', trim: true },
+		// Copy sent to the Kumbh portal, where the team approves applicants and accounts are created
+		portalRefId: { type: String, default: '' },
+		portalError: { type: String, default: '' },
 		ip: { type: String, default: '' },
 	},
 	{ timestamps: true }

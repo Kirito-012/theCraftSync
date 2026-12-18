@@ -12,6 +12,7 @@ import {
 	validateKumbh,
 	type KumbhType,
 } from '@/app/lib/kumbhForms'
+import { syncRecord } from '@/app/lib/kumbhPortal'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -103,6 +104,11 @@ export async function POST(req: NextRequest) {
 			ip,
 		})
 
+		// Send it on to the Kumbh portal. Best effort: it is saved here already, so a failure is only recorded
+		// (portalError) and can be retried from the admin panel or scripts/kumbh-sync-portal.ts.
+		const sent = await syncRecord(KumbhApplication, { _id: doc._id, type, data })
+		if (sent.error) console.error('Kumbh portal forward failed:', sent.error)
+
 		// Notify the team. Failure here must not fail the application.
 		try {
 			const rows = activeFields(type, data)
@@ -114,7 +120,7 @@ export async function POST(req: NextRequest) {
 				})
 				.join('')
 			await resend.emails.send({
-				from: 'TheCraftSync Kumbh <onboarding@resend.dev>',
+				from: 'TheCraftSync Kumbh <kumbh@thecraftsync.com>',
 				to: ['manikbansal@thecraftsync.com'],
 				replyTo: String(data[cfg.emailField]),
 				subject: `Kumbh 2027 – new ${(data.orgKind === 'NGO' ? 'NGO' : cfg.short).toLowerCase()} application: ${data[cfg.nameField]}`,
