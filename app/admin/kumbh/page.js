@@ -41,6 +41,7 @@ export default function KumbhApplications() {
     const [selected, setSelected] = useState(null)
     const [notes, setNotes] = useState('')
     const [exporting, setExporting] = useState('')
+    const [sending, setSending] = useState('')
 
     const load = useCallback(async () => {
         setLoading(true)
@@ -103,6 +104,54 @@ export default function KumbhApplications() {
         } catch (e) {
             toast.error(e.message || 'Delete failed')
         }
+    }
+
+    // Send one application to the Kumbh portal again (it never reached it, or forwarding failed)
+    const sendToPortal = async (id) => {
+        if (sending) return
+        setSending(id)
+        try {
+            const res = await fetch(`${API}/api/kumbh/${id}/portal`, { method: 'POST', headers: authHeaders() })
+            const json = await res.json().catch(() => ({}))
+            if (json.data) {
+                setItems((p) => p.map((i) => (i._id === id ? json.data : i)))
+                setSelected((s) => (s && s._id === id ? json.data : s))
+            }
+            if (!json.success) throw new Error(json.message || 'Sending failed')
+            toast.success(`Sent to the portal (${json.data.portalRefId})`)
+        } catch (e) {
+            toast.error(e.message || 'Sending failed')
+        } finally {
+            setSending('')
+        }
+    }
+
+    const portalCell = (it) => {
+        if (it.portalRefId) {
+            return (
+                <span className='rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700' title={`Portal reference ${it.portalRefId}`}>
+                    In portal
+                </span>
+            )
+        }
+        return (
+            <div className='flex flex-wrap items-center gap-2'>
+                <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${it.portalError ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'}`}
+                    title={it.portalError || 'Saved before forwarding to the portal existed'}>
+                    {it.portalError ? 'Failed' : 'Not sent'}
+                </span>
+                <button
+                    onClick={(e) => {
+                        e.stopPropagation()
+                        sendToPortal(it._id)
+                    }}
+                    disabled={!!sending}
+                    className='rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300'>
+                    {sending === it._id ? 'Sending…' : 'Send to portal'}
+                </button>
+            </div>
+        )
     }
 
     // One Excel file per type (never combined). The server builds it so the admin check applies.
@@ -215,20 +264,21 @@ export default function KumbhApplications() {
                             <th className='px-4 py-3'>Type</th>
                             <th className='hidden px-4 py-3 md:table-cell'>Contact</th>
                             <th className='px-4 py-3'>Status</th>
+                            <th className='px-4 py-3'>Portal</th>
                             <th className='hidden px-4 py-3 lg:table-cell'>Submitted</th>
                         </tr>
                     </thead>
                     <tbody className='divide-y divide-slate-100'>
                         {loading && (
                             <tr>
-                                <td colSpan={5} className='px-4 py-12 text-center text-slate-400'>
+                                <td colSpan={6} className='px-4 py-12 text-center text-slate-400'>
                                     Loading…
                                 </td>
                             </tr>
                         )}
                         {!loading && items.length === 0 && (
                             <tr>
-                                <td colSpan={5} className='px-4 py-12 text-center text-slate-400'>
+                                <td colSpan={6} className='px-4 py-12 text-center text-slate-400'>
                                     No applications found.
                                 </td>
                             </tr>
@@ -253,6 +303,7 @@ export default function KumbhApplications() {
                                             {it.status}
                                         </span>
                                     </td>
+                                    <td className='px-4 py-3'>{portalCell(it)}</td>
                                     <td className='hidden px-4 py-3 text-slate-500 lg:table-cell'>
                                         {new Date(it.createdAt).toLocaleDateString(undefined, {
                                             day: 'numeric',
@@ -313,6 +364,17 @@ export default function KumbhApplications() {
                                 className='rounded-lg bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100'>
                                 WhatsApp
                             </a>
+                        </div>
+
+                        <div className='mb-6 rounded-xl bg-slate-50 p-4 ring-1 ring-slate-200'>
+                            <p className='mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400'>Kumbh portal</p>
+                            {portalCell(selected)}
+                            {selected.portalRefId && (
+                                <p className='mt-2 text-xs text-slate-500'>Reference {selected.portalRefId}</p>
+                            )}
+                            {!selected.portalRefId && selected.portalError && (
+                                <p className='mt-2 break-words text-xs text-red-600'>{selected.portalError}</p>
+                            )}
                         </div>
 
                         <dl className='divide-y divide-slate-100 rounded-xl ring-1 ring-slate-200'>

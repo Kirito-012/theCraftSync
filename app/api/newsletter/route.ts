@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     }
 
     const data = await resend.emails.send({
-      from: 'TheCraftSync Newsletter <onboarding@resend.dev>',
+      from: 'TheCraftSync Newsletter <noreply@thecraftsync.com>',
       to: ['manikbansal@thecraftsync.com'],
       subject: `New Newsletter Subscription: ${email}`,
       html: `
